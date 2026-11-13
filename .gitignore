@@ -1,4 +1,25 @@
-__pycache__/
-venv/
-db.sqlite3
+# Environment Variable
 .env
+
+#Python
+__pycache__/
+vv.py
+
+# Virtual Environment
+venv/
+.venv/
+
+# database
+db.sqlite3
+
+# medias
+media/
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment Files
+.env.*
+!.env.example
