@@ -4,6 +4,7 @@
 #Python
 __pycache__/
 vv.py
+testt.py
 
 # Virtual Environment
 venv/
