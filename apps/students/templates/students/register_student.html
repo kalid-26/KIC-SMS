@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+
+    <!-- PAGE HEADER -->
+    <div class="col-12 grid-margin">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="font-weight-bold">Register New Student</h3>
+                <p class="text-muted mb-0">
+                    Enter student, academic and guardian information.
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- REGISTRATION FORM -->
+    <div class="col-12 grid-margin stretch-card">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Student Registration</h4>
+                <p class="card-description">
+                    Fields marked with * are required.
+                </p>
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      class="forms-sample"
+                      novalidate>
+
+                    {% csrf_token %}
+
+                    <!-- GENERAL ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+
+                    <!-- 01. STUDENT INFORMATION -->
+                    <h4 class="mt-4 mb-3">
+                        <i class="mdi mdi-account-outline text-primary me-2"></i>
+                        Student Information
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_first_name">First Name *</label>
+                                {{ form.first_name }}
+                                {{ form.first_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_middle_name">Middle Name</label>
+                                {{ form.middle_name }}
+                                {{ form.middle_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_last_name">Last Name *</label>
+                                {{ form.last_name }}
+                                {{ form.last_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_gender">Gender *</label>
+                                {{ form.gender }}
+                                {{ form.gender.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_city">City *</label>
+                                {{ form.city }}
+                                {{ form.city.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_date_of_birth">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                                {{ form.date_of_birth.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_estimated_age">Estimated Age</label>
+                                {{ form.estimated_age }}
+                                {{ form.estimated_age.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted">
+                                Provide either date of birth or estimated age, not both.
+                            </small>
+                        </div>
+
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
+                                <label for="id_photo">Student Photo</label>
+                                {{ form.photo }}
+                                {{ form.photo.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 02. ACADEMIC INFORMATION -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-book-open-page-variant text-primary me-2"></i>
+                        Academic Placement
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_quran_level">Quran Level *</label>
+                                {{ form.quran_level }}
+                                {{ form.quran_level.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_classroom">Classroom *</label>
+                                {{ form.classroom }}
+                                {{ form.classroom.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_academic_level">Academic Level *</label>
+                                {{ form.academic_level }}
+                                {{ form.academic_level.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_program">Program *</label>
+                                {{ form.program }}
+                                {{ form.program.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 03. GUARDIAN INFORMATION -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-account-group-outline text-primary me-2"></i>
+                        Guardian Information
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_guardian-first_name">First Name *</label>
+                                {{ guardian_form.first_name }}
+                                {{ guardian_form.first_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_guardian-middle_name">Middle Name</label>
+                                {{ guardian_form.middle_name }}
+                                {{ guardian_form.middle_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_guardian-last_name">Last Name *</label>
+                                {{ guardian_form.last_name }}
+                                {{ guardian_form.last_name.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_guardian-gender">Gender *</label>
+                                {{ guardian_form.gender }}
+                                {{ guardian_form.gender.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_guardian-relationship">Relationship *</label>
+                                {{ guardian_form.relationship }}
+                                {{ guardian_form.relationship.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_guardian-primary_phone">Primary Phone *</label>
+                                {{ guardian_form.primary_phone }}
+                                {{ guardian_form.primary_phone.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_guardian-secondary_phone">Secondary Phone</label>
+                                {{ guardian_form.secondary_phone }}
+                                {{ guardian_form.secondary_phone.errors }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_guardian-photo">Guardian Photo</label>
+                                {{ guardian_form.photo }}
+                                {{ guardian_form.photo.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORM ACTIONS -->
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end">
+
+                        <a href="{% url 'students:student_list' %}"
+                           class="btn btn-light me-2">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="mdi mdi-content-save me-1"></i>
+                            Register Student
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

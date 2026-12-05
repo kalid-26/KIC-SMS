@@ -1,0 +1,370 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+    <!-- Page Header -->
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h4 class="font-weight-bold mb-1">Students</h4>
+                <p class="text-muted mb-0">
+                    Manage and view registered students.
+                </p>
+            </div>
+
+            <a href="{% url 'students:register_student' %}"
+               class="btn btn-primary mt-2 mt-md-0">
+                <i class="ti-plus mr-1"></i>
+                Register Student
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Students</p>
+                        <h3 class="font-weight-bold mb-0">
+                            {{ student_counts.total }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-primary">
+                        <span class="ti-users icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Active Students</p>
+                        <h3 class="font-weight-bold text-success mb-0">
+                            {{ student_counts.active }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-success">
+                        <span class="ti-check-box icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Archived Students</p>
+                        <h3 class="font-weight-bold text-warning mb-0">
+                            {{ student_counts.archived }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-warning">
+                        <span class="ti-archive icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Table -->
+    <div class="col-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+
+                <!-- Search and Filters -->
+                <form method="GET" action="{% url 'students:student_list' %}">
+                    <div class="row align-items-end mb-4">
+
+                        <!-- Student Search -->
+                        <div class="col-md-4 col-lg-4 mb-3">
+                            <label for="student-search">Search Student</label>
+                            <input
+                                type="text"
+                                id="student-search"
+                                name="search"
+                                class="form-control"
+                                placeholder="Name or registration number..."
+                                value="{{ filters.search }}"
+                            >
+                        </div>
+
+                        <!-- Quran Level -->
+                        <div class="col-md-4 col-lg-2 mb-3">
+                            <label for="quran-level">Quran Level</label>
+                            <select name="quran_level" id="quran-level" class="form-control">
+                                <option value="">All Levels</option>
+                                {% for level in quran_levels %}
+                                    <option value="{{ level.pk }}"
+                                        {% if filters.quran_level == level.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ level.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Classroom -->
+                        <div class="col-md-4 col-lg-2 mb-3">
+                            <label for="classroom">Classroom</label>
+                            <select name="classroom" id="classroom" class="form-control">
+                                <option value="">All Classes</option>
+                                {% for classroom in classrooms %}
+                                    <option value="{{ classroom.pk }}"
+                                        {% if filters.classroom == classroom.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ classroom.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Program -->
+                        <div class="col-md-4 col-lg-2 mb-3">
+                            <label for="program">Program</label>
+                            <select name="program" id="program" class="form-control">
+                                <option value="">All Programs</option>
+                                {% for value, label in program_choices %}
+                                    <option value="{{ value }}"
+                                        {% if filters.program == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="col-md-4 col-lg-2 mb-3">
+                            <label for="status">Status</label>
+                            <select name="status" id="status" class="form-control">
+                                <option value="">All Statuses</option>
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}"
+                                        {% if filters.status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="col-12 mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti-search mr-1"></i>
+                                Search
+                            </button>
+
+                            <a href="{% url 'students:student_list' %}"
+                            class="btn btn-light">
+                                <i class="ti-reload mr-1"></i>
+                                Reset
+                            </a>
+                        </div>
+
+                    </div>
+                </form>
+
+                <hr class="mb-4">
+
+
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+                    <div>
+                        <h4 class="card-title mb-1">All Students</h4>
+                        <p class="card-description mb-0">
+                            Student records registered at Kheyrukum Islamic Center.
+                        </p>
+                    </div>
+                    <span class="badge badge-primary mt-2 mt-md-0">
+                        {{ student_counts.total }} Students
+                    </span>
+                </div>
+
+                {% if students %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Registration No.</th>
+                                    <th>Gender</th>
+                                    <th>Age</th>
+                                    <th>Quran Level</th>
+                                    <th>Classroom</th>
+                                    <th>Program</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for student in students %}
+                                    <tr>
+                                        <!-- Student Profile -->
+                                        <td class="py-2">
+                                            <div class="d-flex align-items-center">
+
+                                                {% if student.photo %}
+                                                    <img src="{{ student.photo.url }}"
+                                                         alt="{{ student.first_name }}"
+                                                         class="rounded-circle mr-2"
+                                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center mr-2"
+                                                         style="width: 40px; height: 40px; min-width: 40px;">
+                                                        <strong>
+                                                            {{ student.first_name|first|upper }}
+                                                        </strong>
+                                                    </div>
+                                                {% endif %}
+
+                                                <a href="{% url 'students:student_detail' student.pk %}"
+                                                    class="text-primary font-weight-bold"
+                                                    style="text-decoration: none;">
+                                                    {{ student.first_name }}
+                                                    {% if student.middle_name %}
+                                                        {{ student.middle_name }}
+                                                    {% endif %}
+                                                    {{ student.last_name }}
+                                                </a>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-nowrap">
+                                            {{ student.registration_number }}
+                                        </td>
+
+                                        <td>{{ student.get_gender_display }}</td>
+
+                                        <td>{{ student.age|default:"—" }}</td>
+
+                                        <td>{{ student.quran_level.name }}</td>
+
+                                        <td>{{ student.classroom.name }}</td>
+
+                                        <td>{{ student.get_program_display }}</td>
+
+                                        <td>
+                                            {% if student.status == "ACTIVE" %}
+                                                <label class="badge badge-success">
+                                                    Active
+                                                </label>
+                                            {% elif student.status == "ARCHIVED" %}
+                                                <label class="badge badge-warning">
+                                                    Archived
+                                                </label>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <!-- Pagination -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
+
+                        <div class="text-muted mb-2">
+                            Showing
+                            <strong>{{ page_obj.start_index }}</strong>
+                            to
+                            <strong>{{ page_obj.end_index }}</strong>
+                            of
+                            <strong>{{ page_obj.paginator.count }}</strong>
+                            students
+                        </div>
+
+                        {% if page_obj.paginator.num_pages > 1 %}
+                            <nav aria-label="Student pagination">
+                                <ul class="pagination mb-2">
+
+                                    <!-- Previous -->
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                            href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                                Previous
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Previous</span>
+                                        </li>
+                                    {% endif %}
+
+                                    <!-- Page Numbers -->
+                                    {% for page_number in page_obj.paginator.page_range %}
+                                        {% if page_number == page_obj.number %}
+                                            <li class="page-item active">
+                                                <span class="page-link">
+                                                    {{ page_number }}
+                                                </span>
+                                            </li>
+                                        {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_number }}">
+                                                    {{ page_number }}
+                                                </a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    <!-- Next -->
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                            href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                                Next
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Next</span>
+                                        </li>
+                                    {% endif %}
+
+                                </ul>
+                            </nav>
+                        {% endif %}
+
+                    </div>
+
+                
+                {% else %}
+
+                    <div class="text-center py-5">
+                        <i class="ti-search text-muted" style="font-size: 48px;"></i>
+
+                        <h4 class="mt-3">No Students Found</h4>
+
+                        <p class="text-muted">
+                            No students match your search or selected filters.
+                            Try changing your search criteria.
+                        </p>
+
+                        <a href="{% url 'students:student_list' %}"
+                        class="btn btn-light">
+                            Clear Filters
+                        </a>
+                    </div>
+
+                {% endif %}
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -28,7 +28,7 @@ class Student(models.Model):
     academic_level = models.CharField(max_length=20, choices=AcademicLevelChoices.choices)
     program = models.CharField(max_length=20, choices=ProgramChoices.choices)
 
-    # guarians relationships
+    # guardians relationships
     guardians = models.ManyToManyField(
         "students.Guardian",
         through="students.StudentGuardian",

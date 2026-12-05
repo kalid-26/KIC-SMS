@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+
+    <!-- PAGE HEADER -->
+    <div class="col-12 grid-margin">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+                <h3 class="font-weight-bold">Edit Student</h3>
+                <p class="text-muted mb-0">
+                    Update student information and academic placement.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0">
+                <a href="{% url 'students:student_detail' student.pk %}"
+                   class="btn btn-light">
+                    <i class="mdi mdi-arrow-left me-1"></i>
+                    Back to Profile
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EDIT FORM -->
+    <div class="col-12 grid-margin stretch-card">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Student Information</h4>
+
+                <p class="card-description">
+                    Update the student's information below.
+                    Fields marked with * are required.
+                </p>
+
+
+                <!-- REGISTRATION INFORMATION -->
+                <div class="alert alert-light border mb-4">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">
+                                Registration Number
+                            </small>
+
+                            <strong>
+                                {{ student.registration_number }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            <small class="text-muted d-block">
+                                Student Status
+                            </small>
+
+                            <span class="badge badge-success">
+                                {{ student.get_status_display }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      class="forms-sample"
+                      novalidate>
+
+                    {% csrf_token %}
+
+
+                    <!-- GENERAL ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+
+                    <!-- 01. STUDENT INFORMATION -->
+                    <h4 class="mt-4 mb-3">
+                        <i class="mdi mdi-account-outline text-primary me-2"></i>
+                        Student Information
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.first_name.id_for_label }}">
+                                    First Name *
+                                </label>
+
+                                {{ form.first_name }}
+                                {{ form.first_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.middle_name.id_for_label }}">
+                                    Middle Name
+                                </label>
+
+                                {{ form.middle_name }}
+                                {{ form.middle_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.last_name.id_for_label }}">
+                                    Last Name *
+                                </label>
+
+                                {{ form.last_name }}
+                                {{ form.last_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.gender.id_for_label }}">
+                                    Gender *
+                                </label>
+
+                                {{ form.gender }}
+                                {{ form.gender.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.city.id_for_label }}">
+                                    City *
+                                </label>
+
+                                {{ form.city }}
+                                {{ form.city.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.date_of_birth.id_for_label }}">
+                                    Date of Birth
+                                </label>
+
+                                {{ form.date_of_birth }}
+                                {{ form.date_of_birth.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.estimated_age.id_for_label }}">
+                                    Estimated Age
+                                </label>
+
+                                {{ form.estimated_age }}
+                                {{ form.estimated_age.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-12">
+                            <small class="text-muted">
+                                Provide either date of birth or estimated age, not both.
+                            </small>
+                        </div>
+
+
+                        <!-- STUDENT PHOTO -->
+                        <div class="col-md-6 mt-3">
+
+                            <div class="form-group">
+
+                                <label for="{{ form.photo.id_for_label }}">
+                                    Student Photo
+                                </label>
+
+                                {% if student.photo %}
+                                    <div class="mb-3">
+
+                                        <img src="{{ student.photo.url }}"
+                                             alt="Current student photo"
+                                             class="img-thumbnail"
+                                             style="width: 120px; height: 120px; object-fit: cover;">
+
+                                        <small class="text-muted d-block mt-2">
+                                            Current student photo
+                                        </small>
+
+                                    </div>
+                                {% endif %}
+
+                                {{ form.photo }}
+                                {{ form.photo.errors }}
+
+                                <small class="text-muted d-block mt-2">
+                                    Select a new image to replace the current photo.
+                                    Use the clear option to remove it.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 02. ACADEMIC INFORMATION -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-book-open-page-variant text-primary me-2"></i>
+                        Academic Placement
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+
+                                <label for="{{ form.quran_level.id_for_label }}">
+                                    Quran Level *
+                                </label>
+
+                                {{ form.quran_level }}
+                                {{ form.quran_level.errors }}
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+
+                                <label for="{{ form.classroom.id_for_label }}">
+                                    Classroom *
+                                </label>
+
+                                {{ form.classroom }}
+                                {{ form.classroom.errors }}
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+
+                                <label for="{{ form.academic_level.id_for_label }}">
+                                    Academic Level *
+                                </label>
+
+                                {{ form.academic_level }}
+                                {{ form.academic_level.errors }}
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+
+                                <label for="{{ form.program.id_for_label }}">
+                                    Program *
+                                </label>
+
+                                {{ form.program }}
+                                {{ form.program.errors }}
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    
+                    <!-- 03. GUARDIAN RELATIONSHIPS -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-account-group-outline text-primary me-2"></i>
+                        Guardian Relationships
+                    </h4>
+
+                    <div class="alert alert-info">
+                        <i class="mdi mdi-information-outline me-2"></i>
+                        Select existing guardians and define their relationship to this
+                        student. Guardian personal information is managed separately.
+                    </div>
+
+                    {% if guardian_formset.non_form_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in guardian_formset.non_form_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {{ guardian_formset.management_form }}
+
+                    <div id="guardian-formset-container">
+
+                        {% for guardian_form in guardian_formset %}
+
+                            <div class="border rounded p-3 mb-3 guardian-form-row">
+
+                                <div class="row align-items-end">
+
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label>Guardian</label>
+
+                                            {{ guardian_form.guardian }}
+                                            {{ guardian_form.guardian.errors }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label>Relationship</label>
+
+                                            {{ guardian_form.relationship }}
+                                            {{ guardian_form.relationship.errors }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <div class="form-check">
+                                                {{ guardian_form.DELETE }}
+
+                                                <label class="form-check-label">
+                                                    Remove
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Template for additional guardian rows -->
+                    <template id="guardian-empty-form">
+                        <div class="border rounded p-3 mb-3 guardian-form-row">
+
+                            <div class="row align-items-end">
+
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label>Guardian</label>
+
+                                        {{ guardian_formset.empty_form.guardian }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label>Relationship</label>
+
+                                        {{ guardian_formset.empty_form.relationship }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <div class="form-check">
+                                            {{ guardian_formset.empty_form.DELETE }}
+
+                                            <label class="form-check-label">
+                                                Remove
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </template>
+
+                    {% comment %} <button type="button"
+                            class="btn btn-outline-primary btn-sm mb-3"
+                            id="add-guardian-row">
+
+                        <i class="mdi mdi-plus me-1"></i>
+                        Add Another Guardian
+
+                    </button> {% endcomment %}
+
+
+                    <!-- FORM ACTIONS -->
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end flex-wrap">
+
+                        <a href="{% url 'students:student_detail' student.pk %}"
+                           class="btn btn-light me-2 mb-2">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary mb-2">
+
+                            <i class="mdi mdi-content-save me-1"></i>
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

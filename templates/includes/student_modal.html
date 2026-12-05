@@ -1,0 +1,407 @@
+<!-- Student Registration Modal -->
+<div class="modal-backdrop-app" id="studentModalBackdrop"></div>
+
+<div class="app-modal"
+     id="studentModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="studentModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-head">
+        <div>
+            <h2 id="studentModalTitle">New student registration</h2>
+            <p>Complete the details below to enroll a student.</p>
+        </div>
+
+        <button class="modal-close"
+                type="button"
+                data-close-modal="studentModal"
+                aria-label="Close modal">
+            <i class="ri-close-line"></i>
+        </button>
+    </div>
+
+    <div class="modal-body-app">
+
+        <!-- Wizard Progress -->
+        <div class="wizard-steps">
+            <div class="wizard-step active" data-wizard-indicator="0">
+                <span>1</span>
+                <b>Student info</b>
+            </div>
+
+            <div class="wizard-step" data-wizard-indicator="1">
+                <span>2</span>
+                <b>Guardian</b>
+            </div>
+
+            <div class="wizard-step" data-wizard-indicator="2">
+                <span>3</span>
+                <b>Academic</b>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <form id="studentForm"
+              method="POST"
+              action="{% url 'students:register_student' %}" 
+              enctype="multipart/form-data"
+              novalidate>
+
+            {% csrf_token %}
+
+            <!-- Server-side validation errors -->
+            {% if form_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form_errors %}
+                        <p class="mb-1">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- STEP 1: STUDENT INFORMATION -->
+            <div class="form-step active" data-form-step="0">
+
+                <h3 class="form-section-title">Student personal information</h3>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="studentFirstName">
+                            First name *
+                        </label>
+                        <input class="form-control"
+                               id="studentFirstName"
+                               name="first_name"
+                               type="text"
+                               required
+                               maxlength="150"
+                               autocomplete="given-name"
+                               placeholder="First name">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="studentMiddleName">
+                            Middle name
+                        </label>
+                        <input class="form-control"
+                               id="studentMiddleName"
+                               name="middle_name"
+                               type="text"
+                               maxlength="150"
+                               placeholder="Middle name">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="studentLastName">
+                            Last name *
+                        </label>
+                        <input class="form-control"
+                               id="studentLastName"
+                               name="last_name"
+                               type="text"
+                               required
+                               maxlength="150"
+                               autocomplete="family-name"
+                               placeholder="Last name">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentGender">
+                            Gender *
+                        </label>
+                        <select class="form-select"
+                                id="studentGender"
+                                name="gender"
+                                required>
+                            <option value="">Select gender</option>
+                            {% for value, label in gender_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentCity">
+                            City *
+                        </label>
+                        <input class="form-control"
+                               id="studentCity"
+                               name="city"
+                               type="text"
+                               required
+                               placeholder="Enter city">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentDob">
+                            Date of birth
+                        </label>
+                        <input class="form-control"
+                               id="studentDob"
+                               name="date_of_birth"
+                               type="date">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentAge">
+                            Estimated age
+                        </label>
+                        <input class="form-control"
+                               id="studentAge"
+                               name="estimated_age"
+                               type="number"
+                               min="1"
+                               placeholder="Enter estimated age">
+                    </div>
+
+                    <div class="col-12">
+                        <small class="text-muted">
+                            Provide either date of birth or estimated age, not both.
+                        </small>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="studentPhoto">
+                            Student photo
+                        </label>
+                        <input class="form-control"
+                               id="studentPhoto"
+                               name="photo"
+                               type="file"
+                               accept="image/*">
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- STEP 2: GUARDIAN INFORMATION -->
+            <div class="form-step" data-form-step="1">
+
+                <h3 class="form-section-title">Parent / guardian information</h3>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="guardianFirstName">
+                            First name *
+                        </label>
+                        <input class="form-control"
+                               id="guardianFirstName"
+                               name="guardian_first_name"
+                               type="text"
+                               required
+                               maxlength="150"
+                               placeholder="First name">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="guardianMiddleName">
+                            Middle name
+                        </label>
+                        <input class="form-control"
+                               id="guardianMiddleName"
+                               name="guardian_middle_name"
+                               type="text"
+                               maxlength="150"
+                               placeholder="Middle name">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="guardianLastName">
+                            Last name *
+                        </label>
+                        <input class="form-control"
+                               id="guardianLastName"
+                               name="guardian_last_name"
+                               type="text"
+                               required
+                               maxlength="150"
+                               placeholder="Last name">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="guardianGender">
+                            Gender *
+                        </label>
+                        <select class="form-select"
+                                id="guardianGender"
+                                name="guardian_gender"
+                                required>
+                            <option value="">Select gender</option>
+                            {% for value, label in gender_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="guardianRelationship">
+                            Relationship *
+                        </label>
+                        <select class="form-select"
+                                id="guardianRelationship"
+                                name="relationship"
+                                required>
+                            <option value="">Select relationship</option>
+                            {% for value, label in relationship_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="guardianPhone">
+                            Primary phone *
+                        </label>
+                        <input class="form-control"
+                               id="guardianPhone"
+                               name="primary_phone"
+                               type="tel"
+                               required
+                               autocomplete="tel"
+                               placeholder="+251...">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="guardianSecondaryPhone">
+                            Secondary phone
+                        </label>
+                        <input class="form-control"
+                               id="guardianSecondaryPhone"
+                               name="secondary_phone"
+                               type="tel"
+                               placeholder="+251...">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="guardianPhoto">
+                            Guardian photo
+                        </label>
+                        <input class="form-control"
+                               id="guardianPhoto"
+                               name="guardian_photo"
+                               type="file"
+                               accept="image/*">
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- STEP 3: ACADEMIC INFORMATION -->
+            <div class="form-step" data-form-step="2">
+
+                <h3 class="form-section-title">Academic placement</h3>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentQuranLevel">
+                            Quran level *
+                        </label>
+                        <select class="form-select"
+                                id="studentQuranLevel"
+                                name="quran_level"
+                                required>
+                            <option value="">Select Quran level</option>
+                            {% for level in quran_levels %}
+                                <option value="{{ level.pk }}">
+                                    {{ level.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentClassroom">
+                            Classroom *
+                        </label>
+                        <select class="form-select"
+                                id="studentClassroom"
+                                name="classroom"
+                                required>
+                            <option value="">Select classroom</option>
+                            {% for classroom in classrooms %}
+                                <option value="{{ classroom.pk }}">
+                                    {{ classroom.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentAcademicLevel">
+                            Academic level *
+                        </label>
+                        <select class="form-select"
+                                id="studentAcademicLevel"
+                                name="academic_level"
+                                required>
+                            <option value="">Select academic level</option>
+                            {% for value, label in academic_level_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="studentProgram">
+                            Program *
+                        </label>
+                        <select class="form-select"
+                                id="studentProgram"
+                                name="program"
+                                required>
+                            <option value="">Select program</option>
+                            {% for value, label in program_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- MODAL FOOTER / WIZARD CONTROLS -->
+            <div class="modal-footer-app">
+
+                <button type="button"
+                        class="btn-outline-app btn-sm-app"
+                        id="wizardBack"
+                        disabled>
+                    <i class="ri-arrow-left-line"></i>
+                    <span>Back</span>
+                </button>
+
+                <div class="d-flex gap-2">
+
+                    <button type="button"
+                            class="btn-outline-app btn-sm-app"
+                            data-close-modal="studentModal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn-primary-app btn-sm-app"
+                            id="wizardNext">
+                        <span>Continue</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
+
+                    <button type="submit"
+                            class="btn-primary-app btn-sm-app d-none"
+                            id="wizardSubmit">
+                        <i class="ri-check-line"></i>
+                        <span>Save student</span>
+                    </button>
+
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
