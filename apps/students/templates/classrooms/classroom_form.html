@@ -1,0 +1,260 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+
+    <!-- PAGE HEADER -->
+    <div class="col-12 grid-margin">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h3 class="font-weight-bold">{{ title }}</h3>
+                <p class="text-muted mb-0">
+                    {% if classroom %}
+                        Update classroom information and settings.
+                    {% else %}
+                        Enter the details to register a new classroom.
+                    {% endif %}
+                </p>
+            </div>
+
+            <a href="{% url 'students:classroom_list' %}"
+               class="btn btn-light mt-2 mt-md-0">
+                <i class="ti-arrow-left mr-1"></i>
+                Back to Classrooms
+            </a>
+        </div>
+    </div>
+
+
+    <!-- CLASSROOM FORM -->
+    <div class="col-12 col-md-9 col-lg-8 grid-margin stretch-card">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">
+                    {% if classroom %}
+                        Edit Classroom
+                    {% else %}
+                        Classroom Registration
+                    {% endif %}
+                </h4>
+
+                <p class="card-description">
+                    Fields marked with * are required.
+                </p>
+
+                <form method="POST"
+                      class="forms-sample"
+                      novalidate>
+
+                    {% csrf_token %}
+
+                    <!-- GENERAL ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+
+                    <!-- 01. CLASSROOM INFORMATION -->
+                    <h4 class="mt-4 mb-3">
+                        <i class="mdi mdi-google-classroom text-primary me-2"></i>
+                        Classroom Information
+                    </h4>
+
+                    <div class="row">
+
+                        <!-- Classroom Name -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="{{ form.name.id_for_label }}">
+                                    Classroom Name *
+                                </label>
+
+                                {{ form.name }}
+
+                                {% for error in form.name.errors %}
+                                    <small class="text-danger d-block mt-1">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+
+                        <!-- Classroom Code -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="{{ form.code.id_for_label }}">
+                                    Classroom Code
+                                </label>
+
+                                {{ form.code }}
+
+                                {% for error in form.code.errors %}
+                                    <small class="text-danger d-block mt-1">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+
+                                <small class="form-text text-muted">
+                                    Optional. Provide a unique code to identify this classroom.
+                                </small>
+                            </div>
+                        </div>
+
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="{{ form.description.id_for_label }}">
+                                    Description
+                                </label>
+
+                                {{ form.description }}
+
+                                {% for error in form.description.errors %}
+                                    <small class="text-danger d-block mt-1">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+
+                                <small class="form-text text-muted">
+                                    Optional information about this classroom.
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 02. CLASSROOM STATUS -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-cog-outline text-primary me-2"></i>
+                        Classroom Settings
+                    </h4>
+
+                    <div class="form-group">
+
+                        <div class="form-check">
+                            {{ form.is_active }}
+
+                            <label class="form-check-label"
+                                   for="{{ form.is_active.id_for_label }}">
+                                Active Classroom
+                            </label>
+                        </div>
+
+                        {% for error in form.is_active.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {{ error }}
+                            </small>
+                        {% endfor %}
+
+                        <small class="form-text text-muted">
+                            Inactive classrooms cannot receive new student assignments.
+                        </small>
+
+                    </div>
+
+
+                    <!-- FORM ACTIONS -->
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end flex-wrap">
+
+                        <a href="{% url 'students:classroom_list' %}"
+                           class="btn btn-light mr-2 mb-2">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary mb-2">
+                            <i class="mdi mdi-content-save mr-1"></i>
+
+                            {% if classroom %}
+                                Save Changes
+                            {% else %}
+                                Register Classroom
+                            {% endif %}
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- INFORMATION CARD -->
+    <div class="col-12 col-md-3 col-lg-4 grid-margin stretch-card">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">
+                    <i class="mdi mdi-information-outline text-primary mr-1"></i>
+                    About Classrooms
+                </h4>
+
+                <p class="text-muted">
+                    Classrooms help organize students within Kheyrukum Islamic Center.
+                </p>
+
+                <hr>
+
+                <div class="mb-3">
+                    <h6 class="font-weight-bold">
+                        <i class="mdi mdi-account-group-outline text-primary mr-1"></i>
+                        Student Assignment
+                    </h6>
+
+                    <small class="text-muted">
+                        Each student belongs to one classroom at a time.
+                        Multiple students can share the same classroom.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="font-weight-bold">
+                        <i class="mdi mdi-clock-outline text-primary mr-1"></i>
+                        Program Times
+                    </h6>
+
+                    <small class="text-muted">
+                        Students from different programs and schedules
+                        can belong to the same classroom.
+                    </small>
+                </div>
+
+                <div>
+                    <h6 class="font-weight-bold">
+                        <i class="mdi mdi-shield-check-outline text-primary mr-1"></i>
+                        Classroom Status
+                    </h6>
+
+                    <small class="text-muted">
+                        Deactivating a classroom does not delete its
+                        existing student records.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,281 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+
+    <!-- PAGE HEADER -->
+    <div class="col-12 grid-margin">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+                <h3 class="font-weight-bold">Edit Guardian</h3>
+                <p class="text-muted mb-0">
+                    Update guardian personal information and contact details.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0">
+                <a href="{% url 'students:guardian_detail' guardian.pk %}"
+                   class="btn btn-light">
+                    <i class="mdi mdi-arrow-left me-1"></i>
+                    Back to Profile
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EDIT FORM -->
+    <div class="col-12 grid-margin stretch-card">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Guardian Information</h4>
+
+                <p class="card-description">
+                    Update the guardian's information below.
+                    Fields marked with * are required.
+                </p>
+
+
+                <!-- GUARDIAN INFORMATION -->
+                <div class="alert alert-light border mb-4">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">
+                                Guardian Name
+                            </small>
+
+                            <strong>
+                                {{ guardian.first_name }}
+                                {{ guardian.middle_name }}
+                                {{ guardian.last_name }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            <small class="text-muted d-block">
+                                Associated Students
+                            </small>
+
+                            <strong>
+                                {{ guardian.prefetched_student_relationships|length }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      class="forms-sample"
+                      novalidate>
+
+                    {% csrf_token %}
+
+
+                    <!-- GENERAL ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+
+                    <!-- 01. PERSONAL INFORMATION -->
+                    <h4 class="mt-4 mb-3">
+                        <i class="mdi mdi-account-outline text-primary me-2"></i>
+                        Personal Information
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.first_name.id_for_label }}">
+                                    First Name *
+                                </label>
+
+                                {{ form.first_name }}
+                                {{ form.first_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.middle_name.id_for_label }}">
+                                    Middle Name
+                                </label>
+
+                                {{ form.middle_name }}
+                                {{ form.middle_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.last_name.id_for_label }}">
+                                    Last Name *
+                                </label>
+
+                                {{ form.last_name }}
+                                {{ form.last_name.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.gender.id_for_label }}">
+                                    Gender *
+                                </label>
+
+                                {{ form.gender }}
+                                {{ form.gender.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 02. CONTACT INFORMATION -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-phone-outline text-primary me-2"></i>
+                        Contact Information
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.primary_phone.id_for_label }}">
+                                    Primary Phone *
+                                </label>
+
+                                {{ form.primary_phone }}
+                                {{ form.primary_phone.errors }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.secondary_phone.id_for_label }}">
+                                    Secondary Phone
+                                </label>
+
+                                {{ form.secondary_phone }}
+                                {{ form.secondary_phone.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- 03. GUARDIAN PHOTO -->
+                    <h4 class="mb-3">
+                        <i class="mdi mdi-camera-outline text-primary me-2"></i>
+                        Guardian Photo
+                    </h4>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+
+                                <label for="{{ form.photo.id_for_label }}">
+                                    Guardian Photo
+                                </label>
+
+                                {% if guardian.photo %}
+                                    <div class="mb-3">
+
+                                        <img src="{{ guardian.photo.url }}"
+                                             alt="Current guardian photo"
+                                             class="img-thumbnail"
+                                             style="width: 120px; height: 120px; object-fit: cover;">
+
+                                        <small class="text-muted d-block mt-2">
+                                            Current guardian photo
+                                        </small>
+
+                                    </div>
+                                {% endif %}
+
+                                {{ form.photo }}
+                                {{ form.photo.errors }}
+
+                                <small class="text-muted d-block mt-2">
+                                    Select a new image to replace the current photo.
+                                    Use the clear option to remove it.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- INFORMATION NOTICE -->
+                    <div class="alert alert-info">
+                        <i class="mdi mdi-information-outline me-2"></i>
+
+                        Updating guardian information will not change their
+                        associated students or relationship types.
+                        Student relationships are managed separately.
+                    </div>
+
+
+                    <!-- FORM ACTIONS -->
+                    <div class="d-flex justify-content-end flex-wrap">
+
+                        <a href="{% url 'students:guardian_detail' guardian.pk %}"
+                           class="btn btn-light me-2 mb-2">
+
+                            Cancel
+
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary mb-2">
+
+                            <i class="mdi mdi-content-save me-1"></i>
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

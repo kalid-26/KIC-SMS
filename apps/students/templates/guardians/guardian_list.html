@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row">
+
+    <!-- Page Header -->
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h4 class="font-weight-bold mb-1">Guardians</h4>
+                <p class="text-muted mb-0">
+                    Manage and view registered guardians.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Guardians</p>
+                        <h3 class="font-weight-bold mb-0">
+                            {{ guardian_counts.total }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-primary">
+                        <span class="ti-users icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Connected Guardians</p>
+                        <h3 class="font-weight-bold text-success mb-0">
+                            {{ guardian_counts.connected }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-success">
+                        <span class="ti-link icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Unconnected Guardians</p>
+                        <h3 class="font-weight-bold text-warning mb-0">
+                            {{ guardian_counts.unconnected }}
+                        </h3>
+                    </div>
+                    <div class="icon icon-box-warning">
+                        <span class="ti-user icon-item"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guardian Table -->
+    <div class="col-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+                <!-- Search -->
+                <form method="GET" action="{% url 'students:guardian_list' %}">
+                    <div class="row align-items-end mb-4">
+
+                        <div class="col-md-6 col-lg-5 mb-3">
+                            <label for="guardian-search">Search Guardian</label>
+                            <input
+                                type="text"
+                                id="guardian-search"
+                                name="search"
+                                class="form-control"
+                                placeholder="Name or phone number..."
+                                value="{{ filters.search }}"
+                            >
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti-search mr-1"></i>
+                                Search
+                            </button>
+
+                            <a href="{% url 'students:guardian_list' %}"
+                               class="btn btn-light">
+                                <i class="ti-reload mr-1"></i>
+                                Reset
+                            </a>
+                        </div>
+
+                    </div>
+                </form>
+
+                <hr class="mb-4">
+
+                <!-- Table Header -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+                    <div>
+                        <h4 class="card-title mb-1">All Guardians</h4>
+                        <p class="card-description mb-0">
+                            Guardian records registered at Kheyrukum Islamic Center.
+                        </p>
+                    </div>
+
+                    <span class="badge badge-primary mt-2 mt-md-0">
+                        {{ guardian_counts.total }} Guardians
+                    </span>
+                </div>
+
+                {% if guardians %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Guardian</th>
+                                    <th>Gender</th>
+                                    <th>Primary Phone</th>
+                                    <th>Secondary Phone</th>
+                                    <th>Associated Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for guardian in guardians %}
+                                    <tr>
+
+                                        <!-- Guardian Profile -->
+                                        <td class="py-2">
+                                            <div class="d-flex align-items-center">
+
+                                                {% if guardian.photo %}
+                                                    <img
+                                                        src="{{ guardian.photo.url }}"
+                                                        alt="{{ guardian.first_name }}"
+                                                        class="rounded-circle mr-2"
+                                                        style="width: 40px; height: 40px; object-fit: cover;"
+                                                    >
+                                                {% else %}
+                                                    <div
+                                                        class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center mr-2"
+                                                        style="width: 40px; height: 40px; min-width: 40px;"
+                                                    >
+                                                        <strong>
+                                                            {{ guardian.first_name|first|upper }}
+                                                        </strong>
+                                                    </div>
+                                                {% endif %}
+
+                                                <span class="text-primary font-weight-bold">
+                                                    {{ guardian.first_name }}
+                                                    {% if guardian.middle_name %}
+                                                        {{ guardian.middle_name }}
+                                                    {% endif %}
+                                                    {{ guardian.last_name }}
+                                                </span>
+
+                                            </div>
+                                        </td>
+
+                                        <td>{{ guardian.get_gender_display }}</td>
+
+                                        <td class="text-nowrap">
+                                            {{ guardian.primary_phone }}
+                                        </td>
+
+                                        <td class="text-nowrap">
+                                            {{ guardian.secondary_phone|default:"—" }}
+                                        </td>
+
+                                        <td>
+                                            {% if guardian.student_count %}
+                                                <span class="badge badge-success">
+                                                    {{ guardian.student_count }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge badge-warning">
+                                                    0
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <a href="{% url 'students:guardian_detail' guardian.pk %}"
+                                                class="btn btn-sm btn-outline-primary">
+                                                <i class="mdi mdi-eye"></i> Details
+                                            </a>
+                                        </td>
+
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
+
+                        <div class="text-muted mb-2">
+                            Showing
+                            <strong>{{ page_obj.start_index }}</strong>
+                            to
+                            <strong>{{ page_obj.end_index }}</strong>
+                            of
+                            <strong>{{ page_obj.paginator.count }}</strong>
+                            guardians
+                        </div>
+
+                        {% if page_obj.paginator.num_pages > 1 %}
+                            <nav aria-label="Guardian pagination">
+                                <ul class="pagination mb-2">
+
+                                    <!-- Previous -->
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                               href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                                Previous
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Previous</span>
+                                        </li>
+                                    {% endif %}
+
+                                    <!-- Page Numbers -->
+                                    {% for page_number in page_obj.paginator.page_range %}
+                                        {% if page_number == page_obj.number %}
+                                            <li class="page-item active">
+                                                <span class="page-link">
+                                                    {{ page_number }}
+                                                </span>
+                                            </li>
+                                        {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_number }}">
+                                                    {{ page_number }}
+                                                </a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    <!-- Next -->
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                               href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                                Next
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Next</span>
+                                        </li>
+                                    {% endif %}
+
+                                </ul>
+                            </nav>
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <!-- Empty State -->
+                    <div class="text-center py-5">
+                        <i class="ti-search text-muted" style="font-size: 48px;"></i>
+
+                        <h4 class="mt-3">No Guardians Found</h4>
+
+                        <p class="text-muted">
+                            No guardians match your search.
+                            Try another name or phone number.
+                        </p>
+
+                        <a href="{% url 'students:guardian_list' %}"
+                           class="btn btn-light">
+                            Clear Search
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

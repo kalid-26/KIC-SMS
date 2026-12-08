@@ -1,5 +1,5 @@
 from django import forms
-from apps.students.models import Student
+from apps.students.models import Student, Classroom, QuranLevel
 
 class StudentRegistrationForm(forms.ModelForm):
 
@@ -66,3 +66,13 @@ class StudentRegistrationForm(forms.ModelForm):
                 "class": "form-select",
             }),
         }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["classroom"].queryset = Classroom.objects.filter(
+            is_active=True
+        ).order_by("name")
+        
+        self.fields["quran_level"].queryset = QuranLevel.objects.filter(
+            is_active=True
+        ).order_by("order")

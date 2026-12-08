@@ -24,6 +24,22 @@
             </div>
         </li>
 
+        <li class="nav-item nav-category">Guardians</li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#guardians" aria-expanded="false"
+                aria-controls="ui-basic">
+                <i class="menu-icon mdi mdi-floor-plan"></i>
+                <span class="menu-title">Guardian</span>
+                <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse" id="guardians">
+                <ul class="nav flex-column sub-menu">
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:register_guardian' %}">Add Guardian</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:guardian_list' %}">View Guardians</a></li>
+                </ul>
+            </div>
+        </li>
+
         <li class="nav-item nav-category">Teachers</li>
         <li class="nav-item">
             <a class="nav-link" data-bs-toggle="collapse" href="#form-elements" aria-expanded="false"
@@ -49,8 +65,8 @@
             </a>
             <div class="collapse" id="charts">
                 <ul class="nav flex-column sub-menu">
-                    <li class="nav-item"> <a class="nav-link" href="pages/charts/chartjs.html">Add Classroom</a></li>
-                    <li class="nav-item"> <a class="nav-link" href="pages/charts/chartjs.html">View Classrooms</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:classroom_create' %}">Add Classroom</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:classroom_list' %}">View Classrooms</a></li>
                 </ul>
             </div>
         </li>
@@ -63,8 +79,8 @@
             </a>
             <div class="collapse" id="tables">
                 <ul class="nav flex-column sub-menu">
-                    <li class="nav-item"> <a class="nav-link" href="pages/tables/basic-table.html">Add Quran Level</a></li>
-                    <li class="nav-item"> <a class="nav-link" href="pages/tables/basic-table.html">View Quran Levels</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:quran_level_create' %}">Add Quran Level</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'students:quran_level_list' %}">View Quran Levels</a></li>
                 </ul>
             </div>
         </li>

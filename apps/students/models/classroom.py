@@ -2,7 +2,7 @@ from django.db import models
 
 class Classroom(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    code = models.CharField(max_length=20, blank=True, unique=True)
+    code = models.CharField(max_length=20, blank=True, null=True, unique=True)
     description = models.TextField(blank=True)
     # capacity = models.PositiveIntegerField()
 

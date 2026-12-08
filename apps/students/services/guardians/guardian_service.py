@@ -65,3 +65,48 @@ class GuardianService:
         student_guardian.save()
 
         return student_guardian
+
+
+    
+    @staticmethod
+    @transaction.atomic
+    def update_guardian(guardian, **guardian_data):
+        """
+        Update a guardian's personal information.
+
+        Student relationships are managed separately.
+        """
+
+        if not isinstance(guardian, Guardian):
+            raise ValidationError("A valid guardian is required.")
+
+        if guardian.pk is None:
+            raise ValidationError("Guardian must be saved first.")
+
+        if not Guardian.objects.filter(pk=guardian.pk).exists():
+            raise ValidationError("Guardian does not exist.")
+
+        allowed_fields = {
+            "first_name",
+            "middle_name",
+            "last_name",
+            "gender",
+            "primary_phone",
+            "secondary_phone",
+            "photo",
+        }
+
+        invalid_fields = set(guardian_data.keys()) - allowed_fields
+
+        if invalid_fields:
+            raise ValidationError(
+                f"Invalid guardian fields: {', '.join(sorted(invalid_fields))}"
+            )
+
+        for field, value in guardian_data.items():
+            setattr(guardian, field, value)
+
+        guardian.full_clean()
+        guardian.save()
+
+        return guardian

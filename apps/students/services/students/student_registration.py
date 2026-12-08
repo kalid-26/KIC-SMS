@@ -2,11 +2,11 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
  
-from apps.students.models import Student, Guardian
+from apps.students.models import Student, Guardian, Classroom, QuranLevel
 from apps.students.models.student import Status
-from apps.students.services.registration_service import RegistrationService
-from apps.students.services.guardian_service import GuardianService
-from apps.students.services.student_guardian_service import StudentGuardianService
+from apps.students.services.students.registration_service import RegistrationService
+from apps.students.services.guardians.guardian_service import GuardianService
+from apps.students.services.students.student_guardian_service import StudentGuardianService
 
 class StudentRegistrationService:
     
@@ -22,7 +22,40 @@ class StudentRegistrationService:
             raise ValidationError("Student data must be provided as a dictionary")
 
         student_data = student_data.copy()
+        # Validate classroom assignment.
+        classroom = student_data.get("classroom")
 
+        if not isinstance(classroom, Classroom) or classroom.pk is None:
+            raise ValidationError("A valid classroom must be selected.")
+
+        try:
+            classroom = Classroom.objects.get(pk=classroom.pk)
+        except Classroom.DoesNotExist:
+            raise ValidationError("The selected classroom does not exist.")
+
+        if not classroom.is_active:
+            raise ValidationError(
+                "You cannot register a student in an inactive classroom."
+            )
+
+        # Use the latest classroom instance from the database.
+        student_data["classroom"] = classroom
+        quran_level = student_data.get("quran_level")
+
+        if not isinstance(quran_level, QuranLevel) or quran_level.pk is None:
+            raise ValidationError("A valid Quran level must be selected.")
+
+        try:
+            quran_level = QuranLevel.objects.get(pk=quran_level.pk)
+        except QuranLevel.DoesNotExist:
+            raise ValidationError("The selected Quran level does not exist.")
+
+        if not quran_level.is_active:
+            raise ValidationError(
+                "You cannot register a student in an inactive Quran level."
+            )
+
+        student_data["quran_level"] = quran_level
         if "registration_number" in student_data:
             raise ValidationError("Registration numbers are generated automatically")
 

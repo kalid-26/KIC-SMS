@@ -1,6 +1,7 @@
 import logging
 
-
+from django.db.models import Q, Count
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from django.contrib import messages
@@ -12,6 +13,7 @@ from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 
 
+from apps.students.services.guardians.guardian_detail_query_service import GuardianDetailQueryService
 from apps.students.services.students.student_management import StudentService
 from apps.students.forms.student_registration import StudentRegistrationForm
 from apps.students.forms.guardian import GuardianRegistrationForm
@@ -29,8 +31,28 @@ from apps.students.services.students.student_update_service import (
 from apps.students.forms.guardian_relationship import (
     GuardianRelationshipFormSet,
 )
+
+from apps.students.services.guardians.guardian_query_service import (
+    GuardianQueryService,
+)
+
+from apps.students.forms.guardian_forms import GuardianUpdateForm
+from apps.students.services.guardians.guardian_service import GuardianService
+
+from apps.students.forms.classroom import ClassroomForm
+from apps.students.services.classroom.classroom import ClassroomService
+
+
+from apps.students.forms.quran_level import QuranLevelForm
+from apps.students.services.quranlevel.quran_level import QuranLevelService
+
+
 logger = logging.getLogger(__name__)
 
+
+#############################  Student Management Views   ############################
+############################   Student Management Views   ############################
+############################   Student Management Views   ############################
 
 @login_required
 @permission_required("students.add_student", raise_exception=True)
@@ -145,8 +167,6 @@ def register_student(request):
 
 
 
-
-
 @login_required
 def student_list(request):
     filters = {
@@ -194,8 +214,6 @@ def student_list(request):
     return render(request, "students/student_list.html", context)
 
 
-
-
 @login_required
 def student_detail(request, pk):
     student = get_object_or_404(
@@ -215,8 +233,6 @@ def student_detail(request, pk):
         "students/student_detail.html",
         context,
     )
-
-
 
 
 @login_required
@@ -340,7 +356,6 @@ def student_edit(request, pk):
 
 
 
-
 @login_required
 @require_POST
 def archive_student(request, pk):
@@ -406,6 +421,276 @@ def reactivate_student(request, pk):
 
 
 
+############################   Guardian Management Views   ############################
+############################   Guardian Management Views   ############################
+############################   Guardian Management Views   ############################
+
+
+@login_required
+@permission_required("students.add_guardian", raise_exception=True)
+def register_guardian(request):
+    pass
+
+
+
+@login_required
+def guardian_list(request):
+    """
+    Display guardians with search and pagination.
+    """
+
+    search = request.GET.get("search", "").strip()
+
+    # Retrieve guardians using the query service.
+    guardian_queryset = GuardianQueryService.get_guardian_list(
+        search=search,
+    )
+
+    # Paginate guardian records.
+    paginator = Paginator(guardian_queryset, 5)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    # Preserve search parameters during pagination.
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
+    context = {
+        "guardians": page_obj.object_list,
+        "page_obj": page_obj,
+
+        "guardian_counts": (
+            GuardianQueryService.get_guardian_counts()
+        ),
+
+        "filters": {
+            "search": search,
+        },
+
+        "querystring": query_params.urlencode(),
+
+        "page_title": "Guardians",
+        "page_title_key": "guardians",
+    }
+
+    return render(
+        request,
+        "guardians/guardian_list.html",
+        context,
+    )
+
+
+
+@login_required
+def guardian_detail(request, pk):
+    guardian = GuardianDetailQueryService.get_guardian_detail(
+        guardian_id=pk
+    )
+
+    if guardian is None:
+        raise Http404("Guardian not found.")
+
+    context = {
+        "guardian": guardian,
+        "title": "Guardian Profile",
+    }
+
+    return render(request, "guardians/guardian_detail.html", context)
+
+
+@login_required
+def guardian_edit(request, pk):
+    guardian = GuardianDetailQueryService.get_guardian_detail(
+        guardian_id=pk
+    )
+
+    if guardian is None:
+        raise Http404("Guardian not found.")
+
+    if request.method == "POST":
+        form = GuardianUpdateForm(
+            request.POST,
+            request.FILES,
+            instance=guardian,
+        )
+
+        if form.is_valid():
+            GuardianService.update_guardian(
+                guardian,
+                **form.cleaned_data,
+            )
+
+            messages.success(
+                request,
+                "Guardian information updated successfully.",
+            )
+
+            return redirect(
+                "students:guardian_detail",
+                pk=guardian.pk,
+            )
+
+    else:
+        form = GuardianUpdateForm(instance=guardian)
+
+    context = {
+        "guardian": guardian,
+        "form": form,
+        "title": "Edit Guardian",
+    }
+
+    return render(request, "guardians/guardian_edit.html", context)
+
+
+
+
+@login_required
+def classroom_list(request):
+    search_query = request.GET.get("q", "").strip()
+
+    # Classroom summary statistics
+    classroom_counts = Classroom.objects.aggregate(
+        total=Count("id"),
+        active=Count("id", filter=Q(is_active=True)),
+        inactive=Count("id", filter=Q(is_active=False)),
+    )
+
+    # Classroom queryset with student counts
+    classrooms = Classroom.objects.annotate(
+        student_count=Count("students")
+    ).order_by("name")
+
+    if search_query:
+        classrooms = classrooms.filter(
+            Q(name__icontains=search_query) |
+            Q(code__icontains=search_query)
+        )
+
+    paginator = Paginator(classrooms, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    context = {
+        "classrooms": page_obj,
+        "page_obj": page_obj,
+        "search_query": search_query,
+        "classroom_counts": classroom_counts,
+    }
+
+    return render(
+        request,
+        "classrooms/classroom_list.html",
+        context,
+    )
+
+@login_required
+def classroom_create(request):
+    if request.method == "POST":
+        form = ClassroomForm(request.POST)
+
+        if form.is_valid():
+            try:
+                ClassroomService.create_classroom(
+                    classroom_data=form.cleaned_data
+                )
+
+                messages.success(
+                    request,
+                    "Classroom created successfully."
+                )
+                return redirect("students:classroom_list")
+
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to create classroom. Please try again."
+                )
+    else:
+        form = ClassroomForm()
+
+    return render(
+        request,
+        "classrooms/classroom_form.html",
+        {"form": form, "title": "Create Classroom"},
+    )
+
+
+@login_required
+def classroom_edit(request, pk):
+    classroom = get_object_or_404(Classroom, pk=pk)
+
+    if request.method == "POST":
+        form = ClassroomForm(request.POST, instance=classroom)
+
+        if form.is_valid():
+            try:
+                ClassroomService.update_classroom(
+                    classroom=classroom,
+                    classroom_data=form.cleaned_data,
+                )
+
+                messages.success(
+                    request,
+                    "Classroom updated successfully."
+                )
+                return redirect("students:classroom_list")
+
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to update classroom. Please try again."
+                )
+    else:
+        form = ClassroomForm(instance=classroom)
+
+    return render(
+        request,
+        "classrooms/classroom_form.html",
+        {
+            "form": form,
+            "classroom": classroom,
+            "title": "Edit Classroom",
+        },
+    )
+
+
+@login_required
+@require_POST
+def classroom_deactivate(request, pk):
+    classroom = get_object_or_404(Classroom, pk=pk)
+
+    try:
+        if classroom.is_active:
+            ClassroomService.deactivate_classroom(
+                classroom=classroom
+            )
+            messages.success(request, "Classroom deactivated successfully.")
+        else:
+            ClassroomService.activate_classroom(
+                classroom=classroom
+            )
+            messages.success(request, "Classroom activated successfully.")
+
+    except Exception:
+        messages.error(
+            request,
+            "Unable to change classroom status. Please try again."
+        )
+
+    return redirect("students:classroom_list")
+
+
+@login_required
+@require_POST
+def classroom_reactivate(request, pk):
+    classroom = get_object_or_404(Classroom, pk=pk)
+
+    ClassroomService.activate_classroom(classroom=classroom)
+
+    messages.success(
+        request,
+        "Classroom activated successfully."
+    )
+
+    return redirect("students:classroom_list")
 
 
 
@@ -413,3 +698,159 @@ def reactivate_student(request, pk):
 
 
 
+
+
+
+
+######################## Quran Level Management Views ########################
+######################## Quran Level Management Views ########################
+######################## Quran Level Management Views ########################
+######################## Quran Level Management Views ########################
+
+
+@login_required
+def quran_level_list(request):
+
+    search_query = request.GET.get("q", "").strip()
+
+    level_counts = {
+        "total": QuranLevel.objects.count(),
+        "active": QuranLevel.objects.filter(is_active=True).count(),
+        "inactive": QuranLevel.objects.filter(is_active=False).count(),
+    }
+
+    levels = QuranLevel.objects.all().order_by("order")
+
+    if search_query:
+        levels = levels.filter(
+            Q(name__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    paginator = Paginator(levels, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    context = {
+        "levels": page_obj,
+        "page_obj": page_obj,
+        "search_query": search_query,
+        "level_counts": level_counts,
+    }
+
+    return render(
+        request,
+        "quranlevels/quran_level_list.html",
+        context,
+    )
+
+
+@login_required
+def quran_level_create(request):
+
+    if request.method == "POST":
+        form = QuranLevelForm(request.POST)
+
+        if form.is_valid():
+            try:
+                QuranLevelService.create_quran_level(
+                    level_data=form.cleaned_data
+                )
+
+                messages.success(
+                    request,
+                    "Quran level created successfully.",
+                )
+
+                return redirect("students:quran_level_list")
+
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to create Quran level. Please try again.",
+                )
+
+    else:
+        form = QuranLevelForm()
+
+    return render(
+        request,
+        "quranlevels/quran_level_form.html",
+        {
+            "form": form,
+            "title": "Create Quran Level",
+        },
+    )
+
+
+@login_required
+def quran_level_edit(request, pk):
+
+    level = get_object_or_404(QuranLevel, pk=pk)
+
+    if request.method == "POST":
+        form = QuranLevelForm(request.POST, instance=level)
+
+        if form.is_valid():
+            try:
+                QuranLevelService.update_quran_level(
+                    level=level,
+                    level_data=form.cleaned_data,
+                )
+
+                messages.success(
+                    request,
+                    "Quran level updated successfully.",
+                )
+
+                return redirect("students:quran_level_list")
+
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to update Quran level. Please try again.",
+                )
+
+    else:
+        form = QuranLevelForm(instance=level)
+
+    return render(
+        request,
+        "quranlevels/quran_level_form.html",
+        {
+            "form": form,
+            "level": level,
+            "title": "Edit Quran Level",
+        },
+    )
+
+
+@login_required
+@require_POST
+def quran_level_deactivate(request, pk):
+
+    level = get_object_or_404(QuranLevel, pk=pk)
+
+    QuranLevelService.deactivate_quran_level(level=level)
+
+    messages.success(
+        request,
+        "Quran level deactivated successfully.",
+    )
+
+    return redirect("students:quran_level_list")
+
+
+@login_required
+@require_POST
+def quran_level_activate(request, pk):
+
+    level = get_object_or_404(QuranLevel, pk=pk)
+
+    QuranLevelService.activate_quran_level(level=level)
+
+    messages.success(
+        request,
+        "Quran level activated successfully.",
+    )
+
+    return redirect("students:quran_level_list")

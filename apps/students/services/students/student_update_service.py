@@ -6,7 +6,7 @@ from django.db import transaction
 
 from apps.students.models import Student
 from apps.students.models.student import Status
-from apps.students.services.student_guardian_service import (
+from apps.students.services.students.student_guardian_service import (
     StudentGuardianService,
 )
 
